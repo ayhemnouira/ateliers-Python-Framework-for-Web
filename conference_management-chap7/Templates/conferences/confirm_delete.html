@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+
+{% block title %}Supprimer une Conférence{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-danger">
+            <div class="card-header bg-danger text-white">
+                <h3 class="mb-0"><i class="fas fa-exclamation-triangle"></i> Confirmation de suppression</h3>
+            </div>
+            <div class="card-body">
+                <p class="lead">Êtes-vous sûr de vouloir supprimer cette conférence ?</p>
+                
+                <div class="alert alert-warning">
+                    <h5>{{ conference.title }}</h5>
+                    <p class="mb-0">
+                        <strong>Date:</strong> {{ conference.start_date }} - {{ conference.end_date }}<br>
+                        <strong>Lieu:</strong> {{ conference.location }}
+                    </p>
+                </div>
+                
+                <p class="text-danger">
+                    <i class="fas fa-info-circle"></i> Cette action est irréversible. 
+                    Toutes les réservations associées seront également supprimées.
+                </p>
+                
+                <form method="post">
+                    {% csrf_token %}
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-danger">
+                            <i class="fas fa-trash"></i> Oui, supprimer
+                        </button>
+                        <a href="{% url 'conference_list' %}" class="btn btn-secondary">
+                            <i class="fas fa-times"></i> Non, annuler
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

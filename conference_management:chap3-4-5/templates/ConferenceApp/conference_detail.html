@@ -1,0 +1,165 @@
+{% extends 'base.html' %} {% block title %}{{ conference.title }} - Details{%
+endblock %} {% block content %}
+<div class="row">
+  <div class="col-12 mb-3">
+    <a href="{% url 'conference_list' %}" class="btn btn-secondary">
+      <i class="bi bi-arrow-left"></i> Back to List
+    </a>
+  </div>
+</div>
+
+<div class="card shadow">
+  <div class="card-header bg-primary text-white">
+    <h2 class="mb-0">
+      <i class="bi bi-calendar-event"></i> {{ conference.title }}
+    </h2>
+  </div>
+  <div class="card-body">
+    <div class="row">
+      <div class="col-md-6">
+        <h5><i class="bi bi-tag"></i> Theme</h5>
+        <p class="lead">
+          <span class="badge bg-info fs-6"
+            >{{ conference.get_theme_display }}</span
+          >
+        </p>
+      </div>
+      <div class="col-md-6">
+        <h5><i class="bi bi-geo-alt"></i> Location</h5>
+        <p class="lead">{{ conference.location }}</p>
+      </div>
+    </div>
+
+    <hr />
+
+    <div class="row">
+      <div class="col-md-6">
+        <h5><i class="bi bi-calendar-check"></i> Start Date</h5>
+        <p class="lead">{{ conference.start_date|date:"F d, Y" }}</p>
+      </div>
+      <div class="col-md-6">
+        <h5><i class="bi bi-calendar-x"></i> End Date</h5>
+        <p class="lead">{{ conference.end_date|date:"F d, Y" }}</p>
+      </div>
+    </div>
+
+    <hr />
+
+    <div class="row">
+      <div class="col-12">
+        <h5><i class="bi bi-file-text"></i> Description</h5>
+        <p class="text-justify">{{ conference.description }}</p>
+      </div>
+    </div>
+
+    <hr />
+
+    <div class="row">
+      <div class="col-md-6">
+        <h6 class="text-muted"><i class="bi bi-clock-history"></i> Created</h6>
+        <p>{{ conference.created_at|date:"F d, Y - H:i" }}</p>
+      </div>
+      <div class="col-md-6">
+        <h6 class="text-muted">
+          <i class="bi bi-arrow-clockwise"></i> Last Updated
+        </h6>
+        <p>{{ conference.updated_at|date:"F d, Y - H:i" }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="card-footer">
+    <div class="btn-group" role="group">
+      <a
+        href="{% url 'conference_update' conference.pk %}"
+        class="btn btn-warning"
+      >
+        <i class="bi bi-pencil"></i> Edit Conference
+      </a>
+      <a
+        href="{% url 'conference_delete' conference.pk %}"
+        class="btn btn-danger"
+      >
+        <i class="bi bi-trash"></i> Delete Conference
+      </a>
+    </div>
+  </div>
+</div>
+
+<!-- Sessions Section (if any) -->
+{% if conference.sessions.all %}
+<div class="card shadow mt-4">
+  <div class="card-header bg-secondary text-white">
+    <h4 class="mb-0">
+      <i class="bi bi-calendar2-week"></i> Conference Sessions
+    </h4>
+  </div>
+  <div class="card-body">
+    <div class="table-responsive">
+      <table class="table table-bordered">
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Topic</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Room</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for session in conference.sessions.all %}
+          <tr>
+            <td>{{ session.title }}</td>
+            <td>{{ session.topic }}</td>
+            <td>{{ session.session_day|date:"M d, Y" }}</td>
+            <td>{{ session.start_time }} - {{ session.end_time }}</td>
+            <td>{{ session.room }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endif %}
+
+<!-- Submissions Section (if any) -->
+{% if conference.submissions.all %}
+<div class="card shadow mt-4">
+  <div class="card-header bg-success text-white">
+    <h4 class="mb-0"><i class="bi bi-file-earmark-text"></i> Submissions</h4>
+  </div>
+  <div class="card-body">
+    <p class="mb-3">
+      Total Submissions: <strong>{{ conference.submissions.count }}</strong>
+    </p>
+    <div class="table-responsive">
+      <table class="table table-sm table-hover">
+        <thead>
+          <tr>
+            <th>Title</th>
+            <th>Author</th>
+            <th>Status</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for submission in conference.submissions.all %}
+          <tr>
+            <td>{{ submission.title }}</td>
+            <td>{{ submission.user.get_full_name }}</td>
+            <td>
+              <span
+                class="badge {% if submission.status == 'accepted' %}bg-success {% elif submission.status == 'rejected' %}bg-danger {% elif submission.status == 'under_review' %}bg-warning {% else %}bg-secondary{% endif %}"
+              >
+                {{ submission.get_status_display }}
+              </span>
+            </td>
+            <td>{{ submission.submission_date|date:"M d, Y" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endif %} {% endblock %}

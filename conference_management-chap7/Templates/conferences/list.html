@@ -1,0 +1,116 @@
+{% extends 'base.html' %}
+
+{% block title %}Liste des Conférences{% endblock %}
+
+{% block content %}
+<div class="row mb-4">
+    <div class="col-md-12">
+        <h1 class="mb-4"><i class="fas fa-calendar-alt"></i> Liste des Conférences</h1>
+        
+        <!-- Filtre par catégorie -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <form method="get" class="row g-3">
+                    <div class="col-md-10">
+                        <select name="category" class="form-select" onchange="this.form.submit()">
+                            <option value="">Toutes les catégories</option>
+                            {% for cat in categories %}
+                                <option value="{{ cat.id }}" {% if request.GET.category == cat.id|stringformat:"s" %}selected{% endif %}>
+                                    {{ cat.title }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-2">
+                        <a href="{% url 'conference_list' %}" class="btn btn-secondary w-100">Réinitialiser</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    {% for conference in conferences %}
+    <div class="col-md-6 col-lg-4 mb-4">
+        <div class="card h-100">
+            <div class="card-header bg-primary text-white">
+                <h5 class="card-title mb-0">{{ conference.title }}</h5>
+            </div>
+            <div class="card-body">
+                <p class="card-text">
+                    <i class="fas fa-align-left"></i> {{ conference.description|truncatewords:20 }}
+                </p>
+                <p class="mb-1">
+                    <i class="fas fa-calendar"></i> <strong>Début:</strong> {{ conference.start_date }}
+                </p>
+                <p class="mb-1">
+                    <i class="fas fa-calendar-check"></i> <strong>Fin:</strong> {{ conference.end_date }}
+                </p>
+                <p class="mb-1">
+                    <i class="fas fa-map-marker-alt"></i> <strong>Lieu:</strong> {{ conference.location }}
+                </p>
+                <p class="mb-1">
+                    <i class="fas fa-tag"></i> <strong>Catégorie:</strong> {{ conference.category.title }}
+                </p>
+                <p class="mb-1">
+                    <i class="fas fa-dollar-sign"></i> <strong>Prix:</strong> {{ conference.price }} DT
+                </p>
+                <p class="mb-1">
+                    <i class="fas fa-users"></i> <strong>Capacité:</strong> {{ conference.capacity }}
+                </p>
+            </div>
+            <div class="card-footer">
+                <a href="{% url 'conference_detail' conference.pk %}" class="btn btn-info btn-sm">
+                    <i class="fas fa-eye"></i> Détails
+                </a>
+                
+                {% if user.is_authenticated and user.participant_category != 'chercheur' %}
+                <a href="{% url 'conference_edit' conference.pk %}" class="btn btn-warning btn-sm">
+                    <i class="fas fa-edit"></i> Modifier
+                </a>
+                <a href="{% url 'conference_delete' conference.pk %}" class="btn btn-danger btn-sm">
+                    <i class="fas fa-trash"></i> Supprimer
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> Aucune conférence disponible.
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if is_paginated %}
+<nav aria-label="Page navigation">
+    <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+        <li class="page-item">
+            <a class="page-link" href="?page=1">Première</a>
+        </li>
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Précédente</a>
+        </li>
+        {% endif %}
+        
+        <li class="page-item active">
+            <span class="page-link">Page {{ page_obj.number }} sur {{ page_obj.paginator.num_pages }}</span>
+        </li>
+        
+        {% if page_obj.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.next_page_number }}">Suivante</a>
+        </li>
+        <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.paginator.num_pages }}">Dernière</a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+{% endblock %}
